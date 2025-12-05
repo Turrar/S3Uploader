@@ -3,45 +3,52 @@ package org.example;
 import io.minio.MinioClient;
 import io.minio.BucketExistsArgs;
 import io.minio.MakeBucketArgs;
+import io.minio.UploadObjectArgs;
 
 public class Main {
     public static void main(String[] args) {
-        System.out.println("=== S3 File Uploader ===");
+        System.out.println("S3 File Uploader");
 
         try {
-            MinioClient minioClient = MinioClient.builder()
+
+            MinioClient client = MinioClient.builder()
                     .endpoint("http://localhost:9000")
                     .credentials("minioadmin", "minioadmin123")
                     .build();
 
-            System.out.println(" Подключено к MinIO");
-            System.out.println("Endpoint: http://localhost:9000");
+            System.out.println("Подключено к MinIO");
 
-            String bucketName = "student-bucket";
 
-            System.out.println("\n🔍 Проверяем бакет: " + bucketName);
+            String bucket = "my-files";
 
-            boolean exists = minioClient.bucketExists(
-                    BucketExistsArgs.builder()
-                            .bucket(bucketName)
-                            .build()
+            boolean exists = client.bucketExists(
+                    BucketExistsArgs.builder().bucket(bucket).build()
             );
 
             if (!exists) {
-                minioClient.makeBucket(
-                        MakeBucketArgs.builder()
-                                .bucket(bucketName)
-                                .build()
+                client.makeBucket(
+                        MakeBucketArgs.builder().bucket(bucket).build()
                 );
-                System.out.println("Бакет создан: " + bucketName);
-            } else {
-                System.out.println("Бакет уже существует: " + bucketName);
+                System.out.println("Бакет создан: " + bucket);
             }
 
-            System.out.println("\n Можно загружать файлы.");
+
+            System.out.println("\nЗагружаем TXT файл...");
+
+            client.uploadObject(
+                    UploadObjectArgs.builder()
+                            .bucket(bucket)
+                            .object("document.txt")
+                            .filename("test-file.txt")
+                            .build()
+            );
+
+            System.out.println("TXT файл загружен: document.txt");
+
+            System.out.println("\nTXT файл успешно загружен!");
 
         } catch (Exception e) {
-            System.out.println(" Ошибка: " + e.getMessage());
+            System.out.println("Ошибка: " + e.getMessage());
             e.printStackTrace();
         }
     }
