@@ -7,7 +7,7 @@ import io.minio.UploadObjectArgs;
 
 public class Main {
     public static void main(String[] args) {
-        System.out.println("S3 File Uploader");
+        System.out.println("S3 File Uploader ");
 
         try {
 
@@ -19,25 +19,25 @@ public class Main {
             System.out.println("Подключено к MinIO");
 
 
-            String bucket = "my-files";
+            String bucketName = "student-files";
 
             boolean exists = client.bucketExists(
-                    BucketExistsArgs.builder().bucket(bucket).build()
+                    BucketExistsArgs.builder().bucket(bucketName).build()
             );
 
             if (!exists) {
                 client.makeBucket(
-                        MakeBucketArgs.builder().bucket(bucket).build()
+                        MakeBucketArgs.builder().bucket(bucketName).build()
                 );
-                System.out.println("Бакет создан: " + bucket);
+                System.out.println("Бакет создан: " + bucketName);
             }
 
 
-            System.out.println("\nЗагружаем TXT файл...");
+            System.out.println("\n Загружаем TXT файл...");
 
             client.uploadObject(
                     UploadObjectArgs.builder()
-                            .bucket(bucket)
+                            .bucket(bucketName)
                             .object("document.txt")
                             .filename("test-file.txt")
                             .build()
@@ -45,10 +45,23 @@ public class Main {
 
             System.out.println("TXT файл загружен: document.txt");
 
-            System.out.println("\nTXT файл успешно загружен!");
+
+            System.out.println("\n Загружаем PNG файл...");
+
+            client.uploadObject(
+                    UploadObjectArgs.builder()
+                            .bucket(bucketName)
+                            .object("image.png")
+                            .filename("test-image.png")
+                            .build()
+            );
+
+            System.out.println("PNG файл загружен: image.png");
+
+            System.out.println("\n2 файла загружены: TXT и PNG!");
 
         } catch (Exception e) {
-            System.out.println("Ошибка: " + e.getMessage());
+            System.out.println(" Ошибка: " + e.getMessage());
             e.printStackTrace();
         }
     }
